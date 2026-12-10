@@ -1,0 +1,7 @@
+{"id":"sim-02","name":"虚拟从站 02","driver":"modbus-rtu","transport":"serial",
+ "params":{"port":"/tmp/ttyV0","baud":115200,"slave":2},
+ "interval_ms":1000,"timeout_ms":300,"retries":1,"enabled":true,
+ "points":[
+   {"key":"temp","label":"温度","unit":"°C","type":"int16","func":3,"addr":0,"scale":0.1},
+   {"key":"volt","label":"电压","unit":"V","type":"uint16","func":3,"addr":1,"scale":0.01}
+ ]}

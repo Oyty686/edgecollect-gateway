@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeCollect · 边缘采集网关</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" id="live"></span>EdgeCollect<small>边缘采集网关</small></div>
+  <div class="topright">
+    <span id="topmeta" class="muted">连接中…</span>
+    <button id="btnCheckUpdate" class="ghost" type="button" title="对比设备版本与固件库最新版本">检查更新</button>
+    <button id="btnPause" class="ghost" type="button">暂停实时</button>
+  </div>
+</header>
+
+<main>
+  <section class="strip" id="health">
+    <div class="stat"><span class="k">运行时长</span><b id="hUptime">--</b></div>
+    <div class="stat"><span class="k">轮询 / 成功 / 失败</span><b id="hPolls">--</b></div>
+    <div class="stat"><span class="k">重试 / 队列丢弃</span><b id="hRetry">--</b></div>
+    <div class="stat"><span class="k">数据库行数</span><b id="hRows">--</b></div>
+    <div class="stat"><span class="k">SSE 客户端</span><b id="hSse">--</b></div>
+    <div class="stat"><span class="k">MQTT / 待发</span><b id="hMqtt">--</b></div>
+    <div class="stat"><span class="k">设备数</span><b id="hDev">--</b></div>
+  </section>
+
+  <section class="grid" id="devices"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>实时曲线</h2>
+      <div class="row">
+        <select id="selDevice" title="设备"></select>
+        <select id="selPoint" title="点位"></select>
+        <span id="chartMeta" class="muted"></span>
+      </div>
+    </div>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>设备管理</h2>
+      <div class="tools">
+        <button id="btnExport" class="ghost" type="button">导出配置</button>
+        <label class="ghost filebtn" for="fileImport">导入配置</label>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        <button id="btnNew" class="primary" type="button">新增设备</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table id="devTable">
+        <thead>
+          <tr><th>ID</th><th>名称</th><th>从站</th><th>点位</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted small">新增设备后自动热加载，无需重启网关进程。</p>
+  </section>
+
+  <section class="panel" id="firmwarePanel">
+    <div class="panel-head">
+      <h2>固件库</h2>
+      <div class="tools">
+        <input id="fwVersion" class="fw-ver" type="number" min="1" max="65535"
+               placeholder="版本 103" title="103 表示 1.03，与设备版本寄存器对齐">
+        <label class="ghost filebtn" for="fwFile">选择 .bin</label>
+        <input id="fwFile" type="file" accept=".bin,application/octet-stream" hidden>
+        <button id="btnFwUpload" class="ghost" type="button">入库</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table id="fwTable">
+        <thead>
+          <tr><th>版本</th><th>大小</th><th>CRC32</th><th>入库时间</th><th>说明</th><th>推送到</th></tr>
+        </thead>
+        <tbody><tr><td colspan="6" class="muted">还没有固件，先「选择 .bin」并填版本号再点「入库」。</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted small">「检查更新」对比设备上报版本与库中最新版本；回滚 = 把旧版本推给设备（同样走 OTA，约 2 秒）。</p>
+  </section>
+
+  <section class="panel" id="editorPanel" hidden>
+    <div class="panel-head">
+      <h2 id="editorTitle">新增设备</h2>
+      <button id="btnCancel" class="ghost" type="button">取消</button>
+    </div>
+    <form id="devForm" autocomplete="off">
+      <div class="formgrid">
+        <label>设备 ID<input name="id" required placeholder="stm32-02"></label>
+        <label>名称<input name="name" placeholder="车间节点 2"></label>
+        <label>驱动
+          <select name="driver"><option value="modbus-rtu">modbus-rtu</option></select>
+        </label>
+        <label>串口<input name="port" value="/dev/serial0"></label>
+        <label>波特率
+          <select name="baud">
+            <option>4800</option><option>9600</option><option>19200</option>
+            <option>38400</option><option>57600</option><option selected>115200</option>
+          </select>
+        </label>
+        <label>从站地址<input name="slave" type="number" min="1" max="247" value="1"></label>
+        <label>轮询间隔 ms<input name="interval_ms" type="number" min="100" value="1000"></label>
+        <label>超时 ms<input name="timeout_ms" type="number" min="20" value="300"></label>
+        <label>重试次数<input name="retries" type="number" min="0" max="5" value="1"></label>
+      </div>
+
+      <div class="points">
+        <div class="points-head">
+          <h3>点表</h3>
+          <button id="btnAddPoint" class="ghost" type="button">添加点位</button>
+        </div>
+        <div class="tablewrap">
+          <table id="ptTable">
+            <thead>
+              <tr><th>key</th><th>名称</th><th>单位</th><th>类型</th><th>功能码</th>
+                  <th>地址</th><th>scale</th><th>offset</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="primary" type="submit" id="btnSave">保存设备</button>
+        <span id="formErr" class="err"></span>
+      </div>
+    </form>
+  </section>
+
+  <footer class="foot">Modbus RTU → SQLite(WAL) → HTTP/SSE · C++17 单进程三线程</footer>
+</main>
+
+<div id="otaToast" class="ota-toast" hidden>
+  <div class="ota-row">
+    <span id="otaText">升级中…</span>
+    <button type="button" class="ota-close" id="otaClose">×</button>
+  </div>
+  <div class="ota-bar"><i id="otaFill"></i></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

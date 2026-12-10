@@ -1,0 +1,24 @@
+[Unit]
+Description=EdgeCollect Gateway (Modbus RTU -> SQLite -> HTTP/SSE)
+Documentation=file:///home/pi/native/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/native
+ExecStart=/home/pi/native/gateway -c /home/pi/native/etc/gateway.conf
+Restart=always
+RestartSec=2
+# 崩溃后 30 秒内最多重启 5 次，避免配置错误导致无限重启刷日志
+StartLimitBurst=5
+StartLimitIntervalSec=30
+LimitNOFILE=1024
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=edge-gateway
+
+[Install]
+WantedBy=multi-user.target

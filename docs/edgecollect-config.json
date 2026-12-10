@@ -1,0 +1,91 @@
+{
+  "devices": [
+    {
+      "driver": "modbus-rtu",
+      "enabled": true,
+      "id": "stm32-01",
+      "interval_ms": 1000,
+      "name": "STM32 主控板",
+      "params": "{\"port\":\"/dev/serial0\",\"baud\":115200,\"slave\":1}",
+      "points": [
+        {
+          "addr": 0,
+          "func": 3,
+          "key": "temp",
+          "label": "温度",
+          "offset": 0,
+          "scale": 0.1,
+          "type": "int16",
+          "unit": "°C"
+        },
+        {
+          "addr": 1,
+          "func": 3,
+          "key": "adc",
+          "label": "ADC 原始值",
+          "offset": 0,
+          "scale": 1,
+          "type": "uint16",
+          "unit": ""
+        },
+        {
+          "addr": 2,
+          "func": 3,
+          "key": "uptime",
+          "label": "运行时长",
+          "offset": 0,
+          "scale": 1,
+          "type": "uint32",
+          "unit": "s"
+        },
+        {
+          "addr": 6,
+          "func": 3,
+          "key": "ver",
+          "label": "固件版本",
+          "offset": 0,
+          "scale": 0.01,
+          "type": "uint16",
+          "unit": ""
+        }
+      ],
+      "retries": 1,
+      "timeout_ms": 300,
+      "transport": "serial"
+    },
+    {
+      "driver": "modbus-rtu",
+      "enabled": true,
+      "id": "sim-02",
+      "interval_ms": 1000,
+      "name": "虚拟从站 02",
+      "params": "{\"baud\":115200,\"port\":\"/tmp/ttyV0\",\"slave\":2}",
+      "points": [
+        {
+          "addr": 0,
+          "func": 3,
+          "key": "temp",
+          "label": "温度",
+          "offset": 0,
+          "scale": 0.1,
+          "type": "int16",
+          "unit": "°C"
+        },
+        {
+          "addr": 1,
+          "func": 3,
+          "key": "volt",
+          "label": "电压",
+          "offset": 0,
+          "scale": 0.01,
+          "type": "uint16",
+          "unit": "V"
+        }
+      ],
+      "retries": 1,
+      "timeout_ms": 300,
+      "transport": "serial"
+    }
+  ],
+  "version": 1
+}

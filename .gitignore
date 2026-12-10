@@ -1,0 +1,45 @@
+# PlatformIO / 构建产物
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# 运行时数据（数据库、日志）
+gateway/data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# C++ 构建产物
+gateway/native/*.o
+gateway/native/src/*.o
+gateway/native/gateway
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 个人材料 / 规划稿（不进入开源仓库）
+ppt_work/
+resume_build/
+.memsearch/
+docs/简历项目描述.md
+docs/边缘采集网关项目策划书.md
+
+# 早期 CubeMX 模板（114k 行 HAL，不纳入开源）
+firmware/cubeide-legacy/
+
+# 本地构建产物
+firmware/**/.pio/
+firmware/**/build/
+gateway/native/build/
